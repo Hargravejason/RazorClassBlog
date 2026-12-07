@@ -123,4 +123,7 @@ public class BlogOptions
 
   /// <summary>Host-provided email delivery callback: recipient, subject, HTML body, cancellation token.</summary>
   public Func<string, string, string, CancellationToken, Task>? SendEmailAsync { get; set; }
+
+  /// <summary>Optional host callback after subscription confirmation: subscriber email and cancellation token.</summary>
+  public Func<string, CancellationToken, Task>? SendEmailOnSubscription { get; set; }
 }
