@@ -59,6 +59,10 @@ builder.Services.AddBlogging<CosmosBlogDbContext>(options =>
   {
     Console.WriteLine($"Email sent to {recipient} with subject '{subject}'\n\n{htmlBody}");
   };
+  options.SendEmailOnSubscription = async (subscriberEmail, cancellationToken) =>
+  {
+    Console.WriteLine($"New Blog Subscription: {subscriberEmail}");
+  };
 });
 
 var app = builder.Build();
