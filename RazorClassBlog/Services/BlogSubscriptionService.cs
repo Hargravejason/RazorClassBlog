@@ -84,6 +84,9 @@ public class BlogSubscriptionService : IBlogSubscriptionService
     subscriber.IsActive = true;
     subscriber.LastUpdatedUtc = DateTimeOffset.UtcNow;
     await _db.SaveChangesAsync(ct);
+
+    if (_options.SendEmailOnSubscription is { } notifySubscription)
+      await notifySubscription(subscriber.Email, ct);
   }
 
   public async Task<bool> IsUnsubscribeTokenValidAsync(string token, CancellationToken ct = default)

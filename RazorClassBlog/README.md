@@ -210,9 +210,16 @@ options.SendEmailAsync = async (recipient, subject, htmlBody, cancellationToken)
 {
     await yourEmailProvider.SendAsync(recipient, subject, htmlBody, cancellationToken);
 };
+options.SendEmailOnSubscription = async (subscriberEmail, cancellationToken) =>
+{
+    await yourEmailProvider.SendAsync("admin@example.com", "New blog subscriber",
+        System.Net.WebUtility.HtmlEncode(subscriberEmail), cancellationToken);
+};
 ```
 
 The public blog index and the end of each article display the subscription form when both `SendEmailAsync` and a valid `PublicBaseUrl` are configured. Subscribers must confirm their address before post notifications are sent. Delivery records prevent sending a post to the same subscriber again, and unsubscribe links require confirmation on the site. Set `PublicBaseUrl` to the canonical site origin (and application path, if applicable) so generated email links do not depend on an incoming request host.
+
+`SendEmailOnSubscription` is optional. When configured, it is awaited after a subscription is confirmed and saved, with the subscriber's email address and cancellation token. The host chooses the recipients, message, and delivery provider. Invalid or reused confirmation tokens do not invoke it. If the callback fails, the subscription remains confirmed and the consumed token cannot be used to retry the notification.
 
 The authorized `/BlogAdmin/SubscriptionEmails` page configures the confirmation and post notification subject and HTML body. Templates support `[Email]`, `[ConfirmationMessage]`, and `[ConfirmationUrl]` for confirmation email. Post notification templates support `[Email]`, `[PostUrl]`, `[UnsubscribeUrl]`, and article fields such as `[Title]`, `[Summary]`, `[Content]`, `[AuthorName]`, `[Tags]`, and `[PublishedUtc]`; the admin page lists all supported fields. Placeholder values are HTML-encoded in bodies.
 
