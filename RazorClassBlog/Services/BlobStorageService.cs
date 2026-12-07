@@ -36,7 +36,8 @@ public class BlobStorageService : IBlobStorageService
 
     try
     {
-      await containerClient.CreateIfNotExistsAsync(PublicAccessType.Blob, cancellationToken: ct);
+      if (!(await containerClient.ExistsAsync(ct)).Value)
+        await containerClient.CreateIfNotExistsAsync(PublicAccessType.Blob, cancellationToken: ct);
       // Note: PublicAccessType.Blob grants anonymous read for individual blobs (not container listing).
       // Blog images are intended to be publicly reachable (embedded in published posts / served via CDN).
     }
